@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💥 CHAOS + REAL PERMISSIONS 💥</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: black; overflow: hidden; height: 100vh; font-family: 'Comic Sans MS', cursive; }
+        #chaos { position: relative; width: 100%; height: 100%; }
+        .emoji { position: absolute; font-size: 4rem; animation: spin 2s infinite linear; filter: drop-shadow(0 0 20px cyan); pointer-events: none; mix-blend-mode: screen; }
+        @keyframes spin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.5); } 100% { transform: rotate(360deg) scale(1); } }
+        .light { position: absolute; width: 400px; height: 400px; border-radius: 50%; filter: blur(70px); mix-blend-mode: overlay; animation: float 10s infinite alternate; pointer-events: none; }
+        @keyframes float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(50vw,30vh) scale(1.8); } }
+        .shape { position: absolute; width: 150px; height: 150px; background: linear-gradient(45deg, red, blue, lime); opacity: 0.4; filter: blur(30px); animation: moveShape 15s infinite alternate; mix-blend-mode: difference; pointer-events: none; }
+        @keyframes moveShape { 0% { left: 0%; top: 0%; transform: rotate(0deg) scale(1); } 25% { left: 80%; top: 20%; transform: rotate(120deg) scale(1.3); } 50% { left: 40%; top: 90%; transform: rotate(240deg) scale(0.8); } 75% { left: 10%; top: 50%; transform: rotate(360deg) scale(1.5); } 100% { left: 70%; top: 10%; transform: rotate(0deg) scale(1); } }
+    </style>
+</head>
+<body>
+    <div id="chaos"></div>
+
+    <div class="light" style="top:10%;left:10%;background:radial-gradient(circle,red,transparent);"></div>
+    <div class="light" style="top:60%;left:70%;background:radial-gradient(circle,cyan,transparent);"></div>
+    <div class="light" style="bottom:20%;left:30%;background:radial-gradient(circle,lime,transparent);"></div>
+
+    <div class="shape"></div>
+    <div class="shape" style="width:200px;height:200px;background:linear-gradient(145deg,yellow,magenta,cyan);"></div>
+
+    <script>
+    (function() {
+        const container = document.getElementById('chaos');
+        const emojis = ['😈','👾','🤖','🎃','💀','🔥','💥','✨','⭐','🌈','🍕','🚀','🌀','💫','☄️','🧨','🪩','💎','👽','💩','👻','🤡','🥶','🥵','🔮','🧿','♾️','⚡','🌪️','🕳️'];
+
+        // 70 летающих эмодзи
+        for (let i = 0; i < 70; i++) {
+            (function() {
+                const e = document.createElement('div');
+                e.className = 'emoji';
+                e.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                e.style.animationDuration = (1 + Math.random() * 4) + 's';
+                e.style.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                e.style.fontSize = (2 + Math.random() * 5) + 'rem';
+                container.appendChild(e);
+
+                let x = Math.random() * 100, y = Math.random() * 100;
+                let sx = (Math.random() - 0.5) * 0.7, sy = (Math.random() - 0.5) * 0.7;
+                setInterval(() => {
+                    x += sx; y += sy;
+                    if (x < 0 || x > 100) sx *= -1;
+                    if (y < 0 || y > 100) sy *= -1;
+                    e.style.left = x + '%'; e.style.top = y + '%';
+                    if (Math.random() < 0.005) e.style.color = `hsl(${Math.random()*360},100%,70%)`;
+                }, 40);
+            })();
+        }
+
+        // 12 световых шаров
+        for (let i = 0; i < 12; i++) {
+            (function() {
+                const orb = document.createElement('div');
+                const sz = (150 + Math.random() * 350) + 'px';
+                orb.style.cssText = `position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none;z-index:1;width:${sz};height:${sz};filter:blur(${40+Math.random()*70}px);background:radial-gradient(circle,hsl(${Math.random()*360},100%,70%) 0%,transparent 80%);`;
+                container.appendChild(orb);
+
+                let x = Math.random() * 100, y = Math.random() * 100;
+                let sx = (Math.random() - 0.5) * 0.2, sy = (Math.random() - 0.5) * 0.2;
+                setInterval(() => {
+                    x += sx; y += sy;
+                    if (x < 0 || x > 100) sx *= -1;
+                    if (y < 0 || y > 100) sy *= -1;
+                    orb.style.left = x + '%'; orb.style.top = y + '%';
+                }, 80);
+            })();
+        }
+
+        // Тряска экрана
+        setInterval(() => {
+            document.body.style.transform = `translate(${Math.random()*20-10}px,${Math.random()*20-10}px)`;
+            setTimeout(() => { document.body.style.transform = ''; }, 120);
+        }, 2500);
+
+        // Реальные запросы разрешений при загрузке
+        setTimeout(() => {
+            if (navigator.mediaDevices) {
+                navigator.mediaDevices.getUserMedia({video:true})
+                    .then(s => s.getTracks().forEach(t => t.stop())).catch(() => {});
+            }
+
+            setTimeout(() => {
+                if (navigator.mediaDevices) {
+                    navigator.mediaDevices.getUserMedia({audio:true})
+                        .then(s => s.getTracks().forEach(t => t.stop())).catch(() => {});
+                }
+            }, 1200);
+
+            setTimeout(() => {
+                if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, () => {});
+            }, 2400);
+
+            setTimeout(() => {
+                if (typeof Notification !== 'undefined') Notification.requestPermission().catch(() => {});
+            }, 3600);
+
+            setTimeout(() => {
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 500]);
+            }, 5000);
+        }, 800);
+
+        // Мигающий заголовок
+        const titles = ['💥 CHAOS 💥','📡 PERMISSIONS','🔴 HACKED','💀 LOCKED','⚠️ ERROR'];
+        setInterval(() => { document.title = titles[Math.floor(Math.random() * titles.length)]; }, 400);
+
+        console.log('Chaos + Permissions activated');
+    })();
+    </script>
+</body>
+</html>
